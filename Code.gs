@@ -33,6 +33,7 @@ const SHEETS = {
   Orders:    ['Date', 'Order ID', 'Name', 'Mobile', 'Address', 'City', 'State', 'Pincode', 'Items', 'Total (₹)', 'Payment', 'Status', 'Customer ID', 'Lines'],
   Customers: ['Customer ID', 'Name', 'Mobile', 'Email', 'Address', 'City', 'State', 'Pincode', 'Joined', 'Password hash', 'Salt', 'Reset to', 'Wishlist'],
   Sessions:  ['Token', 'Customer ID', 'Expires'],
+  Survey:    ['Date', 'Source', 'Kurta', 'Size and fit', 'Age', 'Where kurtas feel tight', 'What else goes wrong', 'Other fitting issues (in their words)', 'Name', 'Mobile'],
   Reviews:   ['Date', 'Review ID', 'Kurta', 'Product ID', 'Name', 'Rating', 'Size', 'Review', 'Photo 1', 'Photo 2', 'Photo 3', 'Show'],
 };
 
@@ -89,6 +90,25 @@ const ACTIONS = {
     const now = new Date();
     sheet('Reviews').appendRow([now, id, p.name, d.product, cell(name), rating || '', size, cell(text), urls[0] || '', urls[1] || '', urls[2] || '', 'Yes']);
     return { ok: true, review: { id, product: d.product, name, rating, size, text, photos: urls, createdAt: now.toISOString() } };
+  },
+
+  /* ----- survey: answers only, no order ----- */
+  survey(d) {
+    const p = PRODUCTS[d.product];
+    const pick = (v, ok) => ok.includes(String(v || '')) ? String(v || '') : '';
+    const multi = (v, ok) => String(v || '').split(', ').filter(x => ok.includes(x)).join(', ');
+    const tight = multi(d.tight, ['Bust', 'Waist', 'Hips', 'Arms', 'Nowhere']);
+    const age = pick(d.age, ['Under 25', '25 to 34', '35 to 44', '45 to 54', '55 or above']);
+    const issues = multi(d.issues, ['Loose at the shoulders', 'Loose at the waist', 'Too short', 'Too long', 'Neckline too deep', 'Nothing else']);
+    const other = clean(d.other, 600), name = clean(d.name, 40), size = String(d.size || '');
+    const m = d.mobile ? mobile(d.mobile) : '';
+    if (d.product && !p) return { ok: false, error: 'We could not find that kurta.' };
+    if (!size && !tight && !issues && !other && !age) return { ok: false, error: 'Answer at least one question to send.' };
+    if (size && !validSize(size)) return { ok: false, error: 'Please choose the size from the list.' };
+    if (d.mobile && !m) return { ok: false, error: 'Please enter a 10-digit Indian mobile number, or leave it blank.' };
+    const source = ['Welcome pop-up', 'Survey tab', 'Kurta page'].includes(d.source) ? d.source : '';
+    sheet('Survey').appendRow([new Date(), source, p ? p.name : '', size, age, tight, issues, cell(other), cell(name), m ? "'" + m : '']);
+    return { ok: true };
   },
 
   /* ----- orders ----- */

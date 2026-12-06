@@ -53,6 +53,8 @@ header .wrap { display: flex; align-items: center; justify-content: space-betwee
 nav { display: flex; gap: clamp(14px, 3vw, 36px); }
 nav a { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; padding-block: 4px; border-bottom: 1px solid transparent; }
 nav a:hover, nav a:focus-visible { border-color: var(--beige); outline: none; }
+.nav-tab { all: unset; cursor: pointer; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; padding-block: 4px; border-bottom: 1px solid transparent; }
+.nav-tab:hover, .nav-tab:focus-visible { border-color: var(--beige); }
 
 /* hero */
 .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px, 6vw, 88px); align-items: center; padding-block: clamp(40px, 7vw, 96px); }
@@ -153,6 +155,8 @@ nav a:hover, nav a:focus-visible { border-color: var(--beige); outline: none; }
 .panel h2 { font: 400 26px/1.15 var(--display); margin: 0 0 14px; }
 .panel p { margin: 0 0 14px; }
 .panel .specs { margin-bottom: 0; }
+.panel[role="tabpanel"] { padding-top: 26px; }
+.panel[role="tabpanel"] > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }  /* the tab already names the panel */
 .mini-chart { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; margin: 4px 0 16px; }
 .mini-chart th, .mini-chart td { text-align: center; padding: 10px 4px; border-bottom: 1px solid color-mix(in srgb, var(--beige) 30%, transparent); white-space: nowrap; }
 .mini-chart thead th { font-size: 13px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--beige); }
@@ -396,6 +400,19 @@ footer .contact-line { font-variant-numeric: tabular-nums; }
 .avail b { font-weight: 400; color: var(--ink); }
 .size-head span { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--beige); }
 .chart-link { all: unset; cursor: pointer; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--beige); }
+.sv-q { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sv-q legend { padding: 0; margin-bottom: 10px; font-size: 17px; line-height: 1.45; }
+.sizes.sv button { padding: 0 18px; }
+#sv-fits button small { font-size: 11px; white-space: nowrap; }
+.sv-kurtas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 480px) { .sv-kurtas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sv-kurtas button { all: unset; cursor: pointer; display: grid; gap: 6px; font-size: 15px; text-align: center; }
+.sv-kurtas img { display: block; width: 100%; aspect-ratio: 4 / 5; height: auto; object-fit: cover; outline: 1px solid transparent; outline-offset: 2px; }
+.sv-kurtas button[aria-pressed="true"] img { outline: 2px solid var(--ink); }
+.sv-kurtas button[aria-pressed="true"] span { text-decoration: underline; text-underline-offset: 4px; }
+.sv-kurtas button:focus-visible img { outline: 2px dashed var(--ink); }
+
+.sv-form { display: grid; gap: 22px; }
 .chart-link:hover { text-decoration-color: var(--ink); }
 .chart-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .chart { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: color-mix(in srgb, var(--ink) 45%, transparent); }
@@ -445,6 +462,14 @@ footer .mark { font-size: 18px; }
 @media (max-width: 480px) { .chart th, .chart td { padding-inline: 1px; } .chart-box { padding: 16px; } }
 @media (max-width: 400px) { .bag-btn > span:not(.count) { display: none; } nav { gap: 16px; } .chart table { font-size: 14px; } .chart thead th { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+/* phones: keep Collection, Survey, account and bag on one line */
+@media (max-width: 480px) { header .wrap { gap: 10px; } .mark { font-size: 21px; letter-spacing: .22em; padding-left: 0; } nav { gap: 12px; } nav a, .nav-tab { font-size: 12px; letter-spacing: .06em; } }
+@media (max-width: 480px) { .acct-btn > span, .bag-btn > span:not(.count) { display: none; } }
+@media (max-width: 370px) { .mark { font-size: 18px; letter-spacing: .16em; } nav { gap: 10px; } }
+@media (max-width: 340px) { .mark { font-size: 16px; letter-spacing: .1em; } nav { gap: 8px; } nav a, .nav-tab { font-size: 11px; letter-spacing: .02em; } }
+.ptabs { gap: 0 28px; }
+.ptabs button, .ptabs button:first-child { padding-left: 0; padding-right: 0; }
+@media (max-width: 480px) { .ptabs { gap: 0 18px; } .ptabs button { font-size: 12px; letter-spacing: .06em; } }
 </style>
 
 <header>
@@ -452,6 +477,7 @@ footer .mark { font-size: 18px; }
     <a class="mark" href="#top">Parkhi</a>
     <nav aria-label="Main">
       <a href="#collection">Collection</a>
+      <button type="button" class="nav-tab" id="survey-open">Survey</button>
       <a href="#contact" class="opt">Contact</a>
       <button type="button" class="acct-btn" id="acct-open" aria-label="Your account" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>
@@ -570,6 +596,56 @@ footer .mark { font-size: 18px; }
     <span>© 2026 Parkhi</span>
   </div>
 </footer>
+
+<div class="chart" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-title" hidden>
+  <div class="chart-box" style="width: min(520px, 100%)">
+    <div class="chart-top">
+      <div><span class="eyebrow">Parkhi</span><h2 id="wl-title">Help us get the fit right</h2></div>
+      <button type="button" class="x" id="wl-close">Close</button>
+    </div>
+    <p style="margin:0">Most size charts assume your waist and hips grow with your bust. Real bodies don’t, so we are making every size in four fits, A to D.</p>
+    <p class="muted">Tell us what usually goes wrong with fit for you. It takes a minute, and you don’t need to order anything.</p>
+    <div class="actions"><button type="button" class="btn" id="wl-go">Take the survey</button><button type="button" class="btn ghost" id="wl-skip">Back to the kurtas</button></div>
+  </div>
+</div>
+
+<div class="chart" id="survey" role="dialog" aria-modal="true" aria-labelledby="sv-title" hidden>
+  <div class="chart-box">
+    <div class="chart-top">
+      <div><span class="eyebrow">Quick survey · 1 minute</span><h2 id="sv-title">Help us get the fit right</h2></div>
+      <button type="button" class="x" id="sv-close">Close</button>
+    </div>
+    <form class="sv-form" id="sv-form" novalidate>
+      <p class="muted" id="sv-for" style="margin-top:-8px">No order, address or payment needed. Answer only what you like.</p>
+      <fieldset class="sv-q"><legend>Pick a kurta you like</legend>
+        <div class="sv-kurtas" id="sv-kurtas"></div></fieldset>
+      <div class="sv-q">
+        <div class="size-head"><span>Your size</span><button type="button" class="chart-link" id="sv-chart">Size chart</button></div>
+        <div class="sizes" id="sv-sizes" role="group" aria-label="Size, by bust"></div>
+        <p class="size-note" id="sv-size-note" style="margin:0">XS to XXL is your <b>bust</b> size. After you pick one, fits A to D let you choose the <b>waist and hips</b>.</p>
+        <div id="sv-fitwrap" hidden><p class="fit-head" id="sv-fithead">Fit</p><div class="sizes fits" id="sv-fits" role="group" aria-labelledby="sv-fithead"></div></div>
+      </div>
+      <fieldset class="sv-q"><legend>Where do ready-made kurtas usually feel tight? <span class="muted">Pick all that apply.</span></legend>
+        <div class="sizes sv" data-q="tight" data-multi><button type="button" aria-pressed="false">Bust</button><button type="button" aria-pressed="false">Waist</button><button type="button" aria-pressed="false">Hips</button><button type="button" aria-pressed="false">Arms</button><button type="button" aria-pressed="false">Nowhere</button></div></fieldset>
+      <fieldset class="sv-q"><legend>What else goes wrong with fit? <span class="muted">Pick all that apply.</span></legend>
+        <div class="sizes sv" data-q="issues" data-multi><button type="button" aria-pressed="false">Loose at the shoulders</button><button type="button" aria-pressed="false">Loose at the waist</button><button type="button" aria-pressed="false">Too short</button><button type="button" aria-pressed="false">Too long</button><button type="button" aria-pressed="false">Neckline too deep</button><button type="button" aria-pressed="false">Nothing else</button></div></fieldset>
+      <div class="field"><label for="sv-other">What other fitting issues do you face?</label><textarea id="sv-other" maxlength="600" placeholder="Anything we missed above"></textarea></div>
+      <fieldset class="sv-q"><legend>Your age</legend>
+        <div class="sizes sv" data-q="age"><button type="button" aria-pressed="false">Under 25</button><button type="button" aria-pressed="false">25 to 34</button><button type="button" aria-pressed="false">35 to 44</button><button type="button" aria-pressed="false">45 to 54</button><button type="button" aria-pressed="false">55 or above</button></div></fieldset>
+      <div class="two">
+        <div class="field"><label for="sv-name">Your name</label><input id="sv-name" maxlength="40" autocomplete="name"></div>
+        <div class="field"><label for="sv-mobile">Mobile</label><input id="sv-mobile" inputmode="numeric" maxlength="14" autocomplete="tel"></div>
+      </div>
+      <p class="muted" style="margin-top:-12px">Name and mobile are optional. Add them if you would like to hear when we launch.</p>
+      <p class="err" id="sv-err" aria-live="polite"></p>
+      <button type="submit" class="btn" id="sv-send" style="justify-self:start">Send answers</button>
+    </form>
+    <div id="sv-done" hidden style="display:grid; gap:18px">
+      <p style="margin:0; font-size:19px">Thank you! Your answers help us make kurtas that fit you better.</p>
+      <button type="button" class="btn" id="sv-ok" style="justify-self:start">Back to the kurtas</button>
+    </div>
+  </div>
+</div>
 
 <div class="chart" id="chart" role="dialog" aria-modal="true" aria-labelledby="chart-title" hidden>
   <div class="chart-box">
@@ -1134,6 +1210,84 @@ function closeChart() { chartEl.hidden = true; if (chartReturn) chartReturn.focu
 document.getElementById('chart-close').onclick = closeChart;
 chartEl.addEventListener('click', e => { if (e.target === chartEl) closeChart(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !chartEl.hidden) closeChart(); });
+/* ---------- survey: kurta, size and fit picked inside the survey, then a few questions ---------- */
+const svG = id => document.getElementById(id);
+const svEl = svG('survey');
+let svFor = null, svBase = null, svFit = null, svReturn = null, svSource = '';
+const svSize = () => svBase ? (svFit ? `${svBase}-${svFit}` : svBase) : '';
+function paintSurveyPicker() {
+  svG('sv-kurtas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!svFor && b.dataset.id === svFor.id));
+  svG('sv-sizes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === svBase));
+  const wrap = svG('sv-fitwrap');
+  if (!svBase) { wrap.hidden = true; return; }
+  const [, bust, sh] = rowOf(svBase, 'A');
+  svG('sv-size-note').innerHTML = `Size ${svBase} is for a <b>${bust} in bust</b> (shoulder ${sh} in). Now pick a fit: A to D change the <b>waist and hips</b>, from A (closest) to D (roomiest).`;
+  svG('sv-fithead').textContent = `Fit for ${svBase}: waist and hips`;
+  svG('sv-fits').innerHTML = FITS.map(f => {
+    const [, , , w, h] = rowOf(svBase, f);
+    return `<button type="button" data-f="${f}" aria-pressed="${f === svFit}" aria-label="${svBase}-${f}, waist ${w} inches, hips ${h} inches">${svBase}-${f}<small>W ${w} · H ${h}</small></button>`;
+  }).join('');
+  svG('sv-fits').querySelectorAll('button').forEach(fb => fb.addEventListener('click', () => { svFit = fb.dataset.f; svG('sv-err').textContent = ''; paintSurveyPicker(); }));
+  wrap.hidden = false;
+}
+svG('sv-kurtas').innerHTML = PRODUCTS.map(p => `<button type="button" data-id="${p.id}" aria-pressed="false">${viewMarkup(p, 0, false)}<span>${esc(p.name)}</span></button>`).join('');
+svG('sv-kurtas').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  svFor = PRODUCTS.find(p => p.id === b.dataset.id); svG('sv-err').textContent = ''; paintSurveyPicker();
+}));
+svG('sv-sizes').innerHTML = SIZES.map(s => `<button type="button" aria-pressed="false">${s}</button>`).join('');
+svG('sv-sizes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  if (svBase !== b.textContent) svFit = null;
+  svBase = b.textContent; svG('sv-err').textContent = ''; paintSurveyPicker();
+}));
+svG('sv-chart').addEventListener('click', e => openChart(svFor || current || PRODUCTS[0], svSize() || null, e.currentTarget));
+document.querySelectorAll('.sizes.sv').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  if (g.hasAttribute('data-multi')) {
+    b.setAttribute('aria-pressed', on);
+    const none = [...g.querySelectorAll('button')].pop();   // the last option ("Nowhere", "Nothing else") clears the others, and the others clear it
+    if (on) g.querySelectorAll('button').forEach(x => { if (x !== b && (b === none || x === none)) x.setAttribute('aria-pressed', 'false'); });
+  } else g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', on && x === b));
+  svG('sv-err').textContent = '';
+})));
+const svAnswer = q => [...svEl.querySelectorAll(`.sizes.sv[data-q="${q}"] button[aria-pressed="true"]`)].map(b => b.textContent).join(', ');
+function openSurvey(from, source) {
+  svReturn = from; svSource = source;
+  if (current && !svFor) svFor = current;   // opened from a kurta page: start with that kurta
+  paintSurveyPicker();
+  svG('sv-err').textContent = ''; svG('sv-form').hidden = false; svG('sv-done').hidden = true;
+  svEl.hidden = false; svEl.querySelector('.chart-box').scrollTop = 0; svG('sv-close').focus();
+}
+function closeSurvey() { svEl.hidden = true; if (svReturn) svReturn.focus(); }
+svG('sv-close').onclick = closeSurvey; svG('sv-ok').onclick = closeSurvey;
+svEl.addEventListener('click', e => { if (e.target === svEl) closeSurvey(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !svEl.hidden && chartEl.hidden) closeSurvey(); }, true);  // capture: runs before the size chart closes itself
+svG('sv-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = { source: svSource, product: svFor ? svFor.id : '', size: svSize(), tight: svAnswer('tight'), issues: svAnswer('issues'),
+    other: svG('sv-other').value.trim(), age: svAnswer('age'), name: svG('sv-name').value.trim(), mobile: svG('sv-mobile').value.trim() };
+  const err = svG('sv-err'), btn = svG('sv-send');
+  if (svBase && !svFit) { err.textContent = `Pick a fit for ${svBase} (A to D) to send.`; return; }
+  if (!d.product && !d.size && !d.tight && !d.issues && !d.other && !d.age) { err.textContent = 'Answer at least one question to send.'; return; }
+  btn.disabled = true; err.textContent = '';
+  const r = await api('survey', d);
+  btn.disabled = false;
+  if (!r.ok) { err.textContent = r.error || 'Something went wrong. Please try again.'; return; }
+  ['sv-other', 'sv-name', 'sv-mobile'].forEach(id => { svG(id).value = ''; });
+  svEl.querySelectorAll('.sizes.sv button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  svFor = null; svBase = null; svFit = null;
+  try { localStorage.setItem('parkhi-survey-done', '1'); } catch (e) {}
+  svG('sv-form').hidden = true; svG('sv-done').hidden = false; svG('sv-ok').focus();
+});
+/* welcome pop-up: shown each time the site opens, until this device has sent the survey */
+const wlEl = svG('welcome');
+function closeWelcome() { wlEl.hidden = true; }
+svG('wl-close').onclick = closeWelcome; svG('wl-skip').onclick = closeWelcome;
+svG('wl-go').onclick = () => { closeWelcome(); openSurvey(svG('survey-open'), 'Welcome pop-up'); };
+svG('survey-open').onclick = e => openSurvey(e.currentTarget, 'Survey tab');
+wlEl.addEventListener('click', e => { if (e.target === wlEl) closeWelcome(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !wlEl.hidden) closeWelcome(); });
+let svDone = false; try { svDone = localStorage.getItem('parkhi-survey-done') === '1'; } catch (e) {}
+if (!svDone) setTimeout(() => { wlEl.hidden = false; svG('wl-close').focus({ focusVisible: false }); }, 700);
 document.querySelectorAll('.units button').forEach(b => b.addEventListener('click', () => {
   unit = b.dataset.u; try { localStorage.setItem('parkhi-unit', unit); } catch (e) {}
   renderChart();
@@ -1278,6 +1432,10 @@ async function previewApi(action, d) {
     save();
     return { ok: true, orderId, total, upiId: SHOP.upiId,
       upiLink: `upi://pay?pa=${encodeURIComponent(SHOP.upiId)}&pn=${encodeURIComponent(SHOP.upiName)}&am=${total}.00&cu=INR&tn=${encodeURIComponent(orderId)}` };
+  }
+  if (action === 'survey') {
+    if (d.mobile && !mob(d.mobile)) return { ok: false, error: 'Please enter a 10-digit Indian mobile number, or leave it blank.' };
+    db.survey = db.survey || []; db.survey.push({ ...d, date: new Date().toISOString() }); save(); return { ok: true };
   }
   if (action === 'markPaid') {
     const o = db.orders.find(x => x.orderId === d.orderId && x.phone === mob(d.phone));
